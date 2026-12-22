@@ -101,6 +101,29 @@ eww daemon && eww open kural
 
 ---
 
+### 🐧 Linux (Conky / X11)
+
+`conky_minimal.conf` uses `kural_flashcard.py` (with Catppuccin colors, strict 2-line 4+3 seer formatting, bottom-right placement, and 60s midnight refresh):
+
+**Requirements:** `python3`, `conky`, and the bundled `Kabilar.ttf` (`TAU-Kabilar`) font.
+
+```bash
+# 1. Install the Tamil font (if not already installed)
+mkdir -p ~/.local/share/fonts && cp Kabilar.ttf ~/.local/share/fonts/ && fc-cache -fv
+
+# 2. Ensure kural_flashcard.py points to your thirukural.db & kural_cycle.json (default: ~/Projects/kural_widget)
+mkdir -p ~/Projects/kural_widget
+cp kural_flashcard.py thirukural.db kural_cycle.json ~/Projects/kural_widget/ 2>/dev/null || \
+  cp kural_flashcard.py android/app/src/main/assets/thirukural.db kural_cycle.json ~/Projects/kural_widget/
+
+# 3. Launch Conky
+conky -c conky_minimal.conf &
+```
+
+> **Tip:** Add `conky -c /path/to/conky_minimal.conf &` to your `~/.xinitrc` or desktop autostart to launch on login.
+
+---
+
 ### 🪟 Windows (Rainmeter)
 
 1. Install [Rainmeter](https://www.rainmeter.net/).
