@@ -70,12 +70,29 @@ open class KuralWidgetProvider : AppWidgetProvider() {
                 }
             }
             ACTION_PREFS_CHANGED -> {
-                WidgetBitmapRenderer.invalidateCache(context)
+                // Do NOT delete existing FileProvider PNGs here; buildCacheKey() already
+                // encodes all preferences, so new settings produce a fresh file without
+                // blanking out active widgets while the launcher reloads.
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(
                     android.content.ComponentName(context, this::class.java)
                 )
-                onUpdate(context, manager, ids)
+                if (ids.isNotEmpty()) {
+                    val pendingResult = goAsync()
+                    scope.launch {
+                        try {
+                            for (appWidgetId in ids) {
+                                try {
+                                    updateWidget(context, manager, appWidgetId, action = ACTION_PREFS_CHANGED)
+                                } catch (e: Throwable) {
+                                    android.util.Log.e("KuralWidgetProvider", "Prefs update failed for $appWidgetId", e)
+                                }
+                            }
+                        } finally {
+                            pendingResult.finish()
+                        }
+                    }
+                }
             }
         }
     }
@@ -123,11 +140,11 @@ open class KuralWidgetProvider : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        WidgetBitmapRenderer.invalidateCache(context)
     }
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
+        WidgetBitmapRenderer.invalidateCache(context)
         scope.cancel()
     }
 
@@ -156,6 +173,10 @@ open class KuralWidgetProvider : AppWidgetProvider() {
                 } else {
                     kuralRepo.getTodayKural()
                 }
+            } else if (action == ACTION_PREFS_CHANGED) {
+                val currentId = stateRepo.getDisplayedKuralId()
+                kural = (if (currentId != -1) kuralRepo.getKuralById(currentId) else null)
+                    ?: kuralRepo.getTodayKural()
             } else if (action == ACTION_RANDOM || prefs.refreshMode == "random") {
                 val currentId = stateRepo.getDisplayedKuralId()
                 if (currentId != -1) stateRepo.pushToHistory(currentId)
