@@ -28,7 +28,7 @@ One Kural. Every day. All 1330 — beautifully rendered.
   <tr>
     <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-main_widget_view.jpg" width="200"/><br/><sub><b>Widget View</b></sub></td>
     <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-widget_customization.jpg" width="200"/><br/><sub><b>Customization</b></sub></td>
-    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-multiple_widget_sizes.jpg" width="200"/><br/><sub><b>Widget Sizes</b></sub></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-multiple_widget_sizes.jpg" width="200"/><br/><sub><b>Explore All Kurals</b></sub></td>
   </tr>
   <tr>
     <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-android_usage.jpg" width="200"/><br/><sub><b>Android</b></sub></td>
