@@ -18,18 +18,22 @@ import java.time.temporal.ChronoUnit
 class KuralRepository(private val context: Context) {
 
     private val dbName = "thirukural.db"
+    private val dbAssetVersion = 4
 
     // ── Database helpers ──────────────────────────────────────────────────────
 
     private fun provisionDatabase(): SQLiteDatabase {
         val dbFile = context.getDatabasePath(dbName)
-        if (!dbFile.exists()) {
+        val prefs = context.getSharedPreferences("kural_db_meta", Context.MODE_PRIVATE)
+        val installedVersion = prefs.getInt("db_asset_version", 0)
+        if (!dbFile.exists() || installedVersion < dbAssetVersion) {
             dbFile.parentFile?.mkdirs()
             context.assets.open(dbName).use { input ->
                 FileOutputStream(dbFile).use { output ->
                     input.copyTo(output)
                 }
             }
+            prefs.edit().putInt("db_asset_version", dbAssetVersion).apply()
         }
         return SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
     }
@@ -51,10 +55,59 @@ class KuralRepository(private val context: Context) {
         fetchKuralByIdSync(id)
     }
 
+    /** Returns all 1,330 Kurals ordered by ID (for the Browse All Kurals screen). */
+    suspend fun getAllKurals(): List<KuralModel> = withContext(Dispatchers.IO) {
+        val list = mutableListOf<KuralModel>()
+        val db = provisionDatabase()
+        db.rawQuery("SELECT * FROM kurals GROUP BY ID ORDER BY ID ASC", null).use { cursor ->
+            while (cursor.moveToNext()) {
+                list.add(cursorToKuralModel(cursor))
+            }
+        }
+        db.close()
+        list
+    }
+
     /** Blocking variant — for use in widget update where a coroutine scope is provided. */
     fun getKuralByIdSync(id: Int): KuralModel? = fetchKuralByIdSync(id)
 
     // ── Private helpers ───────────────────────────────────────────────────────
+
+    private fun cleanText(raw: String?): String {
+        if (raw.isNullOrEmpty()) return ""
+        return raw
+            .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
+            .replace("\u200c", "")
+            .replace("\u200b", "")
+            .replace("\u200d", "")
+            .replace("\u2018", "'")
+            .replace("\u2019", "'")
+            .trim()
+    }
+
+    private fun cursorToKuralModel(cursor: android.database.Cursor): KuralModel {
+        val rawKural = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Kural")))
+        val lines = rawKural.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+        return KuralModel(
+            id = cursor.getInt(cursor.getColumnIndexOrThrow("ID")),
+            paal = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Paal"))),
+            iyal = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Iyal"))),
+            adhigaram = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Adhigaram"))),
+            adhigaramId = cursor.getInt(cursor.getColumnIndexOrThrow("Adhigaram_ID")),
+            kuralLine1 = if (lines.isNotEmpty()) lines[0] else "",
+            kuralLine2 = if (lines.size > 1) lines[1] else "",
+            transliteration = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Transliteration"))),
+            vilakam = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Vilakam"))),
+            couplet = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Couplet"))),
+            chapter = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Chapter"))),
+            section = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Section"))),
+            athigaram = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Athigaram"))),
+            kalaingarUrai = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Kalaingar_Urai"))),
+            parimezhalagarUrai = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Parimezhalagar_Urai"))),
+            mVaradharajanar = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("M_Varadharajanar"))),
+            solomonPappaiya = cleanText(cursor.getString(cursor.getColumnIndexOrThrow("Solomon_Pappaiya")))
+        )
+    }
 
     private fun getTodayKuralId(): Int {
         val jsonStr = context.assets.open("kural_cycle.json").bufferedReader().use { it.readText() }
@@ -70,30 +123,9 @@ class KuralRepository(private val context: Context) {
     private fun fetchKuralByIdSync(id: Int): KuralModel? {
         var kuralModel: KuralModel? = null
         val db = provisionDatabase()
-        db.rawQuery("SELECT * FROM kurals WHERE ID = ?", arrayOf(id.toString())).use { cursor ->
+        db.rawQuery("SELECT * FROM kurals WHERE ID = ? LIMIT 1", arrayOf(id.toString())).use { cursor ->
             if (cursor.moveToFirst()) {
-                val rawKural = cursor.getString(cursor.getColumnIndexOrThrow("Kural")) ?: ""
-                val cleaned = rawKural.replace("<br />", "\n")
-                val lines = cleaned.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
-                kuralModel = KuralModel(
-                    id = cursor.getInt(cursor.getColumnIndexOrThrow("ID")),
-                    paal = cursor.getString(cursor.getColumnIndexOrThrow("Paal")) ?: "",
-                    iyal = cursor.getString(cursor.getColumnIndexOrThrow("Iyal")) ?: "",
-                    adhigaram = cursor.getString(cursor.getColumnIndexOrThrow("Adhigaram")) ?: "",
-                    adhigaramId = cursor.getInt(cursor.getColumnIndexOrThrow("Adhigaram_ID")),
-                    kuralLine1 = if (lines.isNotEmpty()) lines[0] else "",
-                    kuralLine2 = if (lines.size > 1) lines[1] else "",
-                    transliteration = cursor.getString(cursor.getColumnIndexOrThrow("Transliteration")) ?: "",
-                    vilakam = cursor.getString(cursor.getColumnIndexOrThrow("Vilakam")) ?: "",
-                    couplet = cursor.getString(cursor.getColumnIndexOrThrow("Couplet")) ?: "",
-                    chapter = cursor.getString(cursor.getColumnIndexOrThrow("Chapter")) ?: "",
-                    section = cursor.getString(cursor.getColumnIndexOrThrow("Section")) ?: "",
-                    athigaram = cursor.getString(cursor.getColumnIndexOrThrow("Athigaram")) ?: "",
-                    kalaingarUrai = cursor.getString(cursor.getColumnIndexOrThrow("Kalaingar_Urai")) ?: "",
-                    parimezhalagarUrai = cursor.getString(cursor.getColumnIndexOrThrow("Parimezhalagar_Urai")) ?: "",
-                    mVaradharajanar = cursor.getString(cursor.getColumnIndexOrThrow("M_Varadharajanar")) ?: "",
-                    solomonPappaiya = cursor.getString(cursor.getColumnIndexOrThrow("Solomon_Pappaiya")) ?: ""
-                )
+                kuralModel = cursorToKuralModel(cursor)
             }
         }
         db.close()

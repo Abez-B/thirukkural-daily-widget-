@@ -38,8 +38,10 @@ class CustomizationBottomSheet : BottomSheetDialogFragment() {
     private lateinit var previewImage: ImageView
     private lateinit var loadingIndicator: ProgressBar
     private lateinit var fontContainer: LinearLayout
+    private lateinit var englishFontContainer: LinearLayout
     private lateinit var themeContainer: LinearLayout
     private lateinit var fontSizeSlider: Slider
+    private lateinit var explanationFontSizeSlider: Slider
     private lateinit var opacitySlider: Slider
     private lateinit var commentaryContainer: LinearLayout
     private lateinit var btnSave: Button
@@ -60,10 +62,12 @@ class CustomizationBottomSheet : BottomSheetDialogFragment() {
 
         previewImage        = view.findViewById(R.id.preview_image)
         loadingIndicator    = view.findViewById(R.id.preview_loading)
-        fontContainer       = view.findViewById(R.id.font_container)
-        themeContainer      = view.findViewById(R.id.theme_container)
-        fontSizeSlider      = view.findViewById(R.id.slider_font_size)
-        opacitySlider       = view.findViewById(R.id.slider_opacity)
+        fontContainer             = view.findViewById(R.id.font_container)
+        englishFontContainer      = view.findViewById(R.id.english_font_container)
+        themeContainer            = view.findViewById(R.id.theme_container)
+        fontSizeSlider            = view.findViewById(R.id.slider_font_size)
+        explanationFontSizeSlider = view.findViewById(R.id.slider_explanation_font_size)
+        opacitySlider             = view.findViewById(R.id.slider_opacity)
         commentaryContainer = view.findViewById(R.id.commentary_container)
         btnSave             = view.findViewById(R.id.btn_save_commentaries)
         btnReset            = view.findViewById(R.id.btn_reset_defaults)
@@ -73,10 +77,29 @@ class CustomizationBottomSheet : BottomSheetDialogFragment() {
         pendingCommentaries.addAll(viewModel.preferences.value.selectedCommentaries)
 
         buildFontList()
+        buildEnglishFontList()
         buildThemeList()
         buildCommentaryList()
         setupSliders()
         setupButtons()
+        previewImage.setOnLongClickListener {
+            val ctx = requireContext()
+            val manager = android.appwidget.AppWidgetManager.getInstance(ctx)
+            val provider = android.content.ComponentName(
+                ctx,
+                com.abezb.thirukuraldaily.widget.KuralWidgetProvider::class.java
+            )
+            if (manager.isRequestPinAppWidgetSupported) {
+                manager.requestPinAppWidget(provider, null, null)
+            } else {
+                Toast.makeText(
+                    ctx,
+                    "Long-press your home screen to add Thirukkural Widget",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            true
+        }
         observeViewModel()
     }
 
@@ -88,12 +111,12 @@ class CustomizationBottomSheet : BottomSheetDialogFragment() {
         val prefs = viewModel.preferences.value
 
         FontManager.catalog.forEach { font ->
-            fontContainer.addView(buildFontChip(ctx, font, prefs.fontId, prefs.favoriteFonts))
+            fontContainer.addView(buildFontChip(ctx, font, prefs.fontId))
         }
     }
 
     private fun buildFontChip(
-        ctx: Context, font: FontMeta, selectedId: String, favorites: Set<String>
+        ctx: Context, font: FontMeta, selectedId: String
     ): View {
         val isSelected = font.id == selectedId
         val container = LinearLayout(ctx).apply {
@@ -138,6 +161,54 @@ class CustomizationBottomSheet : BottomSheetDialogFragment() {
             buildFontList()
         }
         return container
+    }
+
+    private fun buildEnglishFontList() {
+        val ctx = requireContext()
+        englishFontContainer.removeAllViews()
+        val selectedId = viewModel.preferences.value.englishFontId
+
+        com.abezb.thirukuraldaily.preferences.ALL_ENGLISH_FONTS.forEach { font ->
+            val isSelected = font.id == selectedId
+            val container = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(18, 12, 18, 12)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor(if (isSelected) "#222222" else "#171717"))
+                    setStroke(if (isSelected) 2 else 1, Color.parseColor(if (isSelected) "#F5F5F5" else "#2A2A2A"))
+                    cornerRadius = 12f
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).also { it.marginEnd = 8 }
+            }
+            val previewLabel = TextView(ctx).apply {
+                text = font.previewText
+                textSize = 14f
+                setTextColor(Color.parseColor(if (isSelected) "#F5F5F5" else "#707070"))
+                typeface = when (font.id) {
+                    "sans_light"  -> android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
+                    "serif"       -> android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL)
+                    "sans_medium" -> android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                    "mono"        -> android.graphics.Typeface.MONOSPACE
+                    "tamil_font"  -> try { FontManager.getTypeface(ctx, viewModel.preferences.value.fontId) } catch (_: Exception) { android.graphics.Typeface.DEFAULT }
+                    else          -> android.graphics.Typeface.DEFAULT
+                }
+            }
+            val nameLabel = TextView(ctx).apply {
+                text = font.displayName
+                textSize = 9f
+                setTextColor(Color.parseColor("#505050"))
+            }
+            container.addView(previewLabel)
+            container.addView(nameLabel)
+            container.setOnClickListener {
+                viewModel.selectEnglishFont(font.id)
+                buildEnglishFontList()
+            }
+            englishFontContainer.addView(container)
+        }
     }
 
     private fun buildThemeList() {
@@ -293,12 +364,17 @@ class CustomizationBottomSheet : BottomSheetDialogFragment() {
     private fun setupSliders() {
         val prefs = viewModel.preferences.value
 
-        fontSizeSlider.value = prefs.fontSize
+        fontSizeSlider.value = prefs.fontSize.coerceIn(10f, 28f)
         fontSizeSlider.addOnChangeListener { _, value, fromUser ->
             if (fromUser) viewModel.setFontSize(value)
         }
 
-        opacitySlider.value = prefs.widgetOpacity
+        explanationFontSizeSlider.value = prefs.explanationFontSize.coerceIn(9f, 22f)
+        explanationFontSizeSlider.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) viewModel.setExplanationFontSize(value)
+        }
+
+        opacitySlider.value = prefs.widgetOpacity.coerceIn(0.3f, 1.0f)
         opacitySlider.addOnChangeListener { _, value, fromUser ->
             if (fromUser) viewModel.setWidgetOpacity(value)
         }
@@ -321,11 +397,13 @@ class CustomizationBottomSheet : BottomSheetDialogFragment() {
             pendingCommentaries.clear()
             pendingCommentaries.addAll(listOf("kalaingar"))
             buildFontList()
+            buildEnglishFontList()
             buildThemeList()
             buildCommentaryList()
-            val prefs = viewModel.preferences.value
-            fontSizeSlider.value = prefs.fontSize
-            opacitySlider.value  = prefs.widgetOpacity
+            val defaults = com.abezb.thirukuraldaily.preferences.UserPreferences()
+            fontSizeSlider.value = defaults.fontSize
+            explanationFontSizeSlider.value = defaults.explanationFontSize
+            opacitySlider.value  = defaults.widgetOpacity
         }
     }
 

@@ -35,9 +35,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Changes reflect immediately on the widget"
+            android:text="Changes reflect immediately · Best: 4×2 or 4×3 grid, Kural 15–17, Explanation 12–13"
             android:textColor="#505050"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:layout_marginBottom="28dp" />
 
         <!-- ── Live Preview ───────────────────────────────────────────────── -->
@@ -45,7 +45,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="PREVIEW"
+            android:text="PREVIEW · HOLD TO ADD WIDGET"
             android:textColor="#404040"
             android:textSize="10sp"
             android:letterSpacing="0.12"
@@ -61,7 +61,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:adjustViewBounds="true"
-                android:scaleType="fitXY"
+                android:scaleType="fitCenter"
                 android:contentDescription="Widget preview" />
 
             <ProgressBar
@@ -89,10 +89,35 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:scrollbars="none"
-            android:layout_marginBottom="32dp">
+            android:layout_marginBottom="24dp">
 
             <LinearLayout
                 android:id="@+id/font_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+        </HorizontalScrollView>
+
+        <!-- ── English Font ───────────────────────────────────────────────── -->
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ENGLISH FONT"
+            android:textColor="#404040"
+            android:textSize="10sp"
+            android:letterSpacing="0.12"
+            android:layout_marginBottom="12dp" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:layout_marginBottom="32dp">
+
+            <LinearLayout
+                android:id="@+id/english_font_container"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />
@@ -138,7 +163,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Font Size"
+            android:text="Kural Font Size"
             android:textColor="#A0A0A0"
             android:textSize="13sp"
             android:layout_marginBottom="4dp" />
@@ -149,6 +174,26 @@
             android:layout_height="wrap_content"
             android:valueFrom="10"
             android:valueTo="28"
+            android:stepSize="1"
+            app:thumbColor="#F5F5F5"
+            app:trackColorActive="#F5F5F5"
+            app:trackColorInactive="#2A2A2A"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Explanation Font Size"
+            android:textColor="#A0A0A0"
+            android:textSize="13sp"
+            android:layout_marginBottom="4dp" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/slider_explanation_font_size"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:valueFrom="9"
+            android:valueTo="22"
             android:stepSize="1"
             app:thumbColor="#F5F5F5"
             app:trackColorActive="#F5F5F5"

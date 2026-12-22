@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 import sqlite3
 import json
+import re
 import subprocess
 from datetime import date
 from pathlib import Path
+
+def clean_text(raw: str) -> str:
+    if not raw:
+        return ""
+    text = re.sub(r"<br\s*/?>", "\n", raw, flags=re.IGNORECASE)
+    text = text.replace("\u200c", "").replace("\u200b", "").replace("\u200d", "")
+    text = text.replace("\u0ba7", "\u0bbf").replace("\u0ba6வ்ருஉம்", "வெரூஉம்")
+    return text.strip()
 
 def main():
     base_dir = Path(__file__).parent
@@ -33,11 +42,11 @@ def main():
         subprocess.run(["notify-send", "Thirukkural", "Kural not found."])
         return
 
-    text = (f"<b>{row['Kural'].replace('<br />', '\\n')}</b>\n\n"
-            f"<i>{row['Transliteration']}</i>\n\n"
-            f"<b>Couplet:</b>\n{row['Couplet']}\n\n"
-            f"<b>Vilakam:</b>\n{row['Vilakam']}\n\n"
-            f"<b>Kalaingar Urai:</b>\n{row['Kalaingar_Urai']}")
+    text = (f"<b>{clean_text(row['Kural'])}</b>\n\n"
+            f"<i>{clean_text(row['Transliteration'])}</i>\n\n"
+            f"<b>Couplet:</b>\n{clean_text(row['Couplet'])}\n\n"
+            f"<b>Vilakam:</b>\n{clean_text(row['Vilakam'])}\n\n"
+            f"<b>Kalaingar Urai:</b>\n{clean_text(row['Kalaingar_Urai'])}")
             
     # Use zenity for a lightweight info dialog
     subprocess.run(["zenity", "--info", "--title=Thirukkural Daily", "--text=" + text, "--width=400"])

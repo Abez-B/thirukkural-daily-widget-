@@ -5,6 +5,7 @@
   Inspiration: Readwise Reader, Kindle, Notion.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -78,7 +79,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="WIDGET PREVIEW"
+                android:text="WIDGET PREVIEW · HOLD TO ADD"
                 android:textColor="#505050"
                 android:textSize="10sp"
                 android:letterSpacing="0.12"
@@ -94,7 +95,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:adjustViewBounds="true"
-                    android:scaleType="fitXY"
+                    android:scaleType="fitCenter"
                     android:visibility="gone"
                     android:contentDescription="Widget preview" />
 
@@ -152,14 +153,15 @@
 
             </LinearLayout>
 
-            <!-- Kural couplet — primary visual focus -->
+            <!-- Kural couplet — strictly 2 lines (4 seers + 3 seers), uniform size -->
             <TextView
                 android:id="@+id/main_kural_line1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="#F5F5F5"
-                android:textSize="19sp"
+                android:textSize="17sp"
                 android:fontFamily="serif"
+                android:maxLines="1"
                 android:lineSpacingMultiplier="1.4" />
 
             <TextView
@@ -167,8 +169,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="#F5F5F5"
-                android:textSize="19sp"
+                android:textSize="17sp"
                 android:fontFamily="serif"
+                android:maxLines="1"
                 android:lineSpacingMultiplier="1.4"
                 android:layout_marginBottom="36dp" />
 
@@ -212,6 +215,17 @@
                 android:layout_height="52dp"
                 android:text="Customize Widget"
                 android:textColor="#A0A0A0"
+                android:textSize="14sp"
+                android:backgroundTint="#171717"
+                android:layout_marginBottom="12dp"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/btn_browse_all"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="Browse All 1,330 Kurals"
+                android:textColor="#F5F5F5"
                 android:textSize="14sp"
                 android:backgroundTint="#171717"
                 android:stateListAnimator="@null" />
@@ -258,6 +272,17 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Report Issues"
+                    android:textColor="#808080"
+                    android:textSize="12sp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="8dp"
+                    android:layout_marginEnd="16dp" />
+
+                <TextView
+                    android:id="@+id/btn_buy_coffee"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Buy Me a Coffee"
                     android:textColor="#808080"
                     android:textSize="12sp"
                     android:background="?android:attr/selectableItemBackground"

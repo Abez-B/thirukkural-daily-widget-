@@ -119,10 +119,23 @@ object ThemeManager {
         backgroundAlpha   = 245
     )
 
+    /** Sakura blossom — soft pink paper with deep plum ink. */
+    val SAKURA = WidgetTheme(
+        id                = "sakura",
+        displayName       = "Sakura",
+        isDark            = false,
+        backgroundColor   = Color.parseColor("#FFF0F5"),
+        primaryTextColor  = Color.parseColor("#3B1628"),
+        secondaryTextColor= Color.parseColor("#7D455E"),
+        accentColor       = Color.parseColor("#D65A8A"),
+        dividerColor      = Color.parseColor("#F3D1DF"),
+        backgroundAlpha   = 245
+    )
+
     // ── Catalog ───────────────────────────────────────────────────────────────
 
     val builtInThemes: List<WidgetTheme> = listOf(
-        INK_DARK, AMOLED, GHOST, PAPER, PARCHMENT, STONE, PALM_LEAF
+        INK_DARK, AMOLED, GHOST, PAPER, PARCHMENT, STONE, PALM_LEAF, SAKURA
     )
 
     private val catalogMap: Map<String, WidgetTheme> = builtInThemes.associateBy { it.id }

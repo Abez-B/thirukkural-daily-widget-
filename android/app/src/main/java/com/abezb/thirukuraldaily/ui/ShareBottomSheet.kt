@@ -123,39 +123,41 @@ class ShareBottomSheet : BottomSheetDialogFragment() {
         val sb = StringBuilder()
 
         if (includeTamilKural) {
-            sb.appendLine("குறள் ${kural.id}")
-            sb.appendLine(kural.kuralLine1)
-            sb.appendLine(kural.kuralLine2)
+            sb.appendLine("*குறள் ${kural.id}* · _${kural.paal}_")
+            sb.appendLine("──────────")
+            sb.appendLine("*${kural.kuralLine1}*")
+            sb.appendLine("*${kural.kuralLine2}*")
         }
 
         if (includeEnglish) {
             if (sb.isNotEmpty()) sb.appendLine()
-            sb.appendLine("English:")
+            sb.appendLine("*English:*")
             sb.appendLine(kural.getCommentaryText("couplet"))
         }
 
         if (includeKalaignar) {
             if (sb.isNotEmpty()) sb.appendLine()
-            sb.appendLine("கலைஞர் உரை:")
+            sb.appendLine("*கலைஞர் உரை:*")
             sb.appendLine(kural.getCommentaryText("kalaingar"))
         }
 
         if (includeVaradarajan) {
             if (sb.isNotEmpty()) sb.appendLine()
-            sb.appendLine("வரதராஜனார் உரை:")
+            sb.appendLine("*வரதராஜனார் உரை:*")
             sb.appendLine(kural.getCommentaryText("mVaradharajanar"))
         }
 
         if (includeSolomon) {
             if (sb.isNotEmpty()) sb.appendLine()
-            sb.appendLine("சாலமன் பாப்பையா உரை:")
+            sb.appendLine("*சாலமன் பாப்பையா உரை:*")
             sb.appendLine(kural.getCommentaryText("solomonPappaiya"))
         }
 
         if (includeAttribut) {
             if (sb.isNotEmpty()) sb.appendLine()
-            sb.appendLine("— திருக்குறள் (${kural.paal})")
-            sb.append("Thirukkural Daily · https://github.com/abez-b/thirukkural-daily-widget-")
+            sb.appendLine("──────────")
+            sb.appendLine("_— திருக்குறள் (${kural.paal} › ${kural.adhigaram})_")
+            sb.append("_Thirukkural Daily_ · https://f-droid.org/packages/com.abezb.thirukuraldaily/")
         }
 
         return sb.toString().trim()

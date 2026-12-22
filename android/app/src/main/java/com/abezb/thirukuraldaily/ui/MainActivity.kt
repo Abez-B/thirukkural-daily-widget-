@@ -96,6 +96,10 @@ class MainActivity : AppCompatActivity() {
                 .show(supportFragmentManager, CustomizationBottomSheet.TAG)
         }
 
+        findViewById<Button>(R.id.btn_browse_all).setOnClickListener {
+            startActivity(android.content.Intent(this, BrowseKuralsActivity::class.java))
+        }
+
         findViewById<TextView>(R.id.btn_website).setOnClickListener {
             startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://bharath.is-cool.dev/")))
         }
@@ -108,7 +112,30 @@ class MainActivity : AppCompatActivity() {
             startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/Abez-B/thirukkural-daily-widget-/issues")))
         }
 
+        findViewById<TextView>(R.id.btn_buy_coffee).setOnClickListener {
+            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://buymeacoffee.com/abhrams")))
+        }
+
+        previewImage.setOnLongClickListener {
+            requestPinKuralWidget()
+            true
+        }
+
         observeViewModel()
+    }
+
+    private fun requestPinKuralWidget() {
+        val manager = android.appwidget.AppWidgetManager.getInstance(this)
+        val provider = android.content.ComponentName(this, KuralWidgetProvider::class.java)
+        if (manager.isRequestPinAppWidgetSupported) {
+            manager.requestPinAppWidget(provider, null, null)
+        } else {
+            android.widget.Toast.makeText(
+                this,
+                "Long-press your home screen to add Thirukkural Widget",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -151,6 +178,7 @@ class MainActivity : AppCompatActivity() {
                         kuralPaalText.text = kural.headerString()
                         kuralLine1Text.text = kural.kuralLine1
                         kuralLine2Text.text = kural.kuralLine2
+                        fitUniformTwoLineSize(kuralLine1Text, kuralLine2Text, maxSp = 17f, minSp = 11f)
                     }
                 }
             }

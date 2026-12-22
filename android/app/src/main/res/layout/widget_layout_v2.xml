@@ -1,60 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  widget_layout_v2.xml
-  Used by KuralWidgetProvider (Phase 3).
-  The Kural text is rendered as a Bitmap by WidgetBitmapRenderer
-  and displayed in widget_image. Only the action buttons remain as
-  native RemoteViews children (bitmap rendering cannot intercept button taps).
--->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root_v2"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <!-- Rendered Kural bitmap card -->
+    <!-- Unified full-card bitmap (background + header + kural + commentaries) -->
     <ImageView
         android:id="@+id/widget_image"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:adjustViewBounds="true"
-        android:scaleType="fitXY"
+        android:scaleType="fitCenter"
         android:contentDescription="Kural widget" />
 
-    <!-- Action buttons overlaid at top-right, aligned with header -->
+    <!-- Action buttons vertically centered in the 44dp header band -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|end"
         android:orientation="horizontal"
-        android:paddingTop="8dp"
-        android:paddingEnd="16dp">
+        android:gravity="center_vertical"
+        android:paddingTop="9dp"
+        android:paddingEnd="18dp">
 
         <TextView
             android:id="@+id/btn_share"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:text="↗"
             android:textSize="14sp"
             android:gravity="center"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="6dp"
             android:contentDescription="Share this kural" />
 
         <TextView
             android:id="@+id/btn_prev"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:text="←"
             android:textSize="14sp"
             android:gravity="center"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="6dp"
             android:contentDescription="Previous kural" />
 
         <TextView
             android:id="@+id/btn_random"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:text="⟳"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:gravity="center"
             android:contentDescription="Random kural" />
 

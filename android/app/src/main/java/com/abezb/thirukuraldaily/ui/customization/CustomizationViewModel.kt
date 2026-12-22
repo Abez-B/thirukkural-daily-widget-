@@ -93,12 +93,20 @@ class CustomizationViewModel(application: Application) : AndroidViewModel(applic
         prefsRepo.setFont(fontId)
     }
 
+    fun selectEnglishFont(englishFontId: String) = viewModelScope.launch {
+        prefsRepo.setEnglishFont(englishFontId)
+    }
+
     fun selectTheme(themeId: String) = viewModelScope.launch {
         prefsRepo.setTheme(themeId)
     }
 
     fun setFontSize(size: Float) = viewModelScope.launch {
         prefsRepo.setFontSize(size)
+    }
+
+    fun setExplanationFontSize(size: Float) = viewModelScope.launch {
+        prefsRepo.setExplanationFontSize(size)
     }
 
     fun setWidgetOpacity(opacity: Float) = viewModelScope.launch {

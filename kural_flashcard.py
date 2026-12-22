@@ -10,6 +10,7 @@ Modes:
 
 import sqlite3
 import json
+import re
 import textwrap
 import os
 import sys
@@ -49,15 +50,23 @@ def fetch_kural(kural_id: int) -> sqlite3.Row:
     return row
 
 
+def clean_text(raw: str) -> str:
+    if not raw:
+        return ""
+    text = re.sub(r"<br\s*/?>", "\n", raw, flags=re.IGNORECASE)
+    text = text.replace("\u200c", "").replace("\u200b", "").replace("\u200d", "")
+    text = text.replace("\u0ba7", "\u0bbf").replace("\u0ba6வ்ருஉம்", "வெரூஉம்")
+    return text.strip()
+
+
 def main():
     kural_id = get_today_kural_id()
     row = fetch_kural(kural_id)
 
-    # Replaced <br /> so splitlines() works correctly
-    kural_text = row["Kural"].replace("<br />", "\n")
-    kural_lines = [l.strip() for l in kural_text.strip().splitlines() if l.strip()]
-    paal = row["Paal"].strip()
-    urai_raw = (row["Kalaingar_Urai"] or "").strip()
+    kural_text = clean_text(row["Kural"])
+    kural_lines = [l.strip() for l in kural_text.splitlines() if l.strip()]
+    paal = clean_text(row["Paal"])
+    urai_raw = clean_text(row["Kalaingar_Urai"] or "")
 
     if "--json" in sys.argv:
         data = {
@@ -71,14 +80,14 @@ def main():
         return
 
     # Conky formatted mode (when --json is omitted)
-    urai = textwrap.fill(urai_raw, width=42)
+    urai = textwrap.fill(urai_raw, width=56)
     k_line1 = kural_lines[0] if len(kural_lines) > 0 else ""
     k_line2 = kural_lines[1] if len(kural_lines) > 1 else ""
     
     output = (
         f"${{color #f9e2af}}குறள் {kural_id}${{color}}   ${{color #89b4fa}}—  {paal}${{color}}\\n\\n"
-        f"${{color #cdd6f4}}${{font TAU-Kabilar:bold:size=16}}{k_line1}\\n{k_line2}${{font}}${{color}}\\n\\n"
-        f"${{color #a6adc8}}${{font TAU-Kabilar:bold:size=12}}கலைஞர் உரை:${{font}}${{color}}\\n"
+        f"${{color #cdd6f4}}${{font TAU-Kabilar:bold:size=12}}{k_line1}\\n{k_line2}${{font}}${{color}}\\n\\n"
+        f"${{color #f9e2af}}${{font TAU-Kabilar:bold:size=11}}கலைஞர் உரை:${{font}}${{color}}\\n"
         f"${{color #bac2de}}{urai}${{color}}"
     )
     print(output)

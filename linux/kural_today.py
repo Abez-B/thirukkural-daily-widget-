@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
 import sqlite3
 import json
+import re
 import argparse
 import sys
 from datetime import date
 from pathlib import Path
+
+def clean_text(raw: str) -> str:
+    if not raw:
+        return ""
+    text = re.sub(r"<br\s*/?>", "\n", raw, flags=re.IGNORECASE)
+    text = text.replace("\u200c", "").replace("\u200b", "").replace("\u200d", "")
+    text = text.replace("\u0ba7", "\u0bbf").replace("\u0ba6வ்ருஉம்", "வெரூஉம்")
+    return text.strip()
 
 def main():
     parser = argparse.ArgumentParser()
@@ -41,20 +50,21 @@ def main():
             print("Kural not found.")
         sys.exit(1)
         
-    kural_text = row["Kural"].replace("\n", " ").replace("<br />", " ")
+    cleaned_kural = clean_text(row["Kural"])
+    kural_text = " ".join(cleaned_kural.splitlines())
     # Take the first few words for Waybar short text
     short_kural = " ".join(kural_text.split()[:4]) + "..."
-    couplet = row["Couplet"]
+    couplet = clean_text(row["Couplet"])
 
     if args.format == "waybar":
         # Waybar output needs text, tooltip
         output = {
             "text": f"🪔 {short_kural}",
-            "tooltip": f"{kural_text}\n\n{couplet}"
+            "tooltip": f"{cleaned_kural}\n\n{couplet}"
         }
-        print(json.dumps(output))
+        print(json.dumps(output, ensure_ascii=False))
     elif args.format == "conky":
-        kural_text_conky = row["Kural"].replace("<br />", "\n").replace("\n\n", "\n")
+        kural_text_conky = "\n".join(l.strip() for l in cleaned_kural.splitlines() if l.strip())
         print(f"${{font Noto Sans Tamil:bold:size=14}}{kural_text_conky}${{font}}\n${{voffset 5}}${{color #aaaaaa}}{couplet}${{color}}")
     else:
         print(f"ID: {kural_id}")

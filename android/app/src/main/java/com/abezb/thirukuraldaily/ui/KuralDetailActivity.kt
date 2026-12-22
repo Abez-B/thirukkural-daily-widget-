@@ -33,15 +33,23 @@ class KuralDetailActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val kural = repository.getKuralById(kuralId) ?: return@launch
 
-            fun clean(text: String) = text.replace("<br />", "\n").replace("<br/>", "\n").trim()
+            fun clean(text: String) = text
+                .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
+                .replace("\u200c", "")
+                .replace("\u200b", "")
+                .replace("\u200d", "")
+                .trim()
 
             // Header
             findViewById<TextView>(R.id.detail_kural_num).text = "குறள் ${kural.id}"
             findViewById<TextView>(R.id.detail_breadcrumb).text = kural.breadcrumb()
 
-            // Kural couplet — primary focus
-            findViewById<TextView>(R.id.detail_kural).text =
-                "${kural.kuralLine1}\n${kural.kuralLine2}"
+            // Kural couplet — strictly 2 lines (4 seers + 3 seers), uniform size
+            val l1View = findViewById<TextView>(R.id.detail_kural_line1)
+            val l2View = findViewById<TextView>(R.id.detail_kural_line2)
+            l1View.text = kural.kuralLine1
+            l2View.text = kural.kuralLine2
+            fitUniformTwoLineSize(l1View, l2View, maxSp = 19f, minSp = 11f)
 
             // Transliteration
             val translit = clean(kural.transliteration)

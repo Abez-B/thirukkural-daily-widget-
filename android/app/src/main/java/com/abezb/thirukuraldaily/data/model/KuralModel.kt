@@ -34,9 +34,13 @@ data class KuralModel(
 
     /** Returns the share text for the native share sheet. */
     fun shareText(commentary: String = kalaingarUrai): String =
-        "குறள் $id\n$kuralLine1\n$kuralLine2\n\n" +
-        "பொருள்:\n$commentary\n\n" +
-        "— திருக்குறள் ($paal)\n" +
-        "Thirukkural Daily · https://github.com/abez-b/thirukkural-daily-widget-"
+        "*குறள் $id* · _${paal}_\n" +
+        "──────────\n" +
+        "*$kuralLine1*\n" +
+        "*$kuralLine2*\n\n" +
+        "*பொருள்:*\n$commentary\n\n" +
+        "──────────\n" +
+        "_— திருக்குறள் ($paal › $adhigaram)_\n" +
+        "_Thirukkural Daily_ · https://f-droid.org/packages/com.abezb.thirukuraldaily/"
 
 }

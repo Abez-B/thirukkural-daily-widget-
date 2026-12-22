@@ -25,6 +25,22 @@
                 android:resource="@xml/widget_info" />
         </receiver>
 
+        <!-- ── 4×4 Widget Provider ────────────────────────────────────── -->
+        <receiver
+            android:name=".widget.KuralWidgetLargeProvider"
+            android:label="Thirukural Daily (4×4)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.abezb.thirukuraldaily.ACTION_PREFS_CHANGED" />
+                <action android:name="com.abezb.thirukuraldaily.ACTION_PREV" />
+                <action android:name="com.abezb.thirukuraldaily.ACTION_RANDOM" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_4x4" />
+        </receiver>
+
         <!-- ── Main Dashboard ─────────────────────────────────────────── -->
         <activity
             android:name=".ui.MainActivity"
@@ -42,6 +58,23 @@
             android:exported="false"
             android:theme="@style/Theme.ThirukuralDaily"
             android:parentActivityName=".ui.MainActivity" />
+
+        <!-- ── Browse All 1,330 Kurals ────────────────────────────────── -->
+        <activity
+            android:name=".ui.BrowseKuralsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ThirukuralDaily"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
     </application>
 

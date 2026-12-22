@@ -6,8 +6,10 @@ package com.abezb.thirukuraldaily.preferences
  */
 data class UserPreferences(
     val fontId: String = "atm_001",
+    val englishFontId: String = "default",
     val themeId: String = "ink_dark",
     val fontSize: Float = 18f,
+    val explanationFontSize: Float = 13f,
     val widgetOpacity: Float = 0.85f,
     val refreshMode: String = "daily",            // "daily" | "random"
     /**
@@ -90,7 +92,26 @@ fun com.abezb.thirukuraldaily.data.model.KuralModel.getCommentaryText(id: String
         "couplet"            -> couplet
         "vilakam"            -> vilakam
         else                 -> kalaingarUrai
-    }.replace("<br />", "\n").trim()
+    }.replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
+        .replace("\u200c", "")
+        .replace("\u200b", "")
+        .replace("\u200d", "")
+        .trim()
+
+data class EnglishFontMeta(
+    val id: String,
+    val displayName: String,
+    val previewText: String = "Wisdom"
+)
+
+val ALL_ENGLISH_FONTS: List<EnglishFontMeta> = listOf(
+    EnglishFontMeta("default", "Classic"),
+    EnglishFontMeta("sans_light", "Airy Sans"),
+    EnglishFontMeta("serif", "Editorial Serif"),
+    EnglishFontMeta("sans_medium", "Clean Medium"),
+    EnglishFontMeta("mono", "Typewriter"),
+    EnglishFontMeta("tamil_font", "Match Tamil")
+)
 
 /** Returns the [Commentary] metadata for a given ID, or null if unknown. */
 fun commentaryById(id: String): Commentary? = ALL_COMMENTARIES.find { it.id == id }

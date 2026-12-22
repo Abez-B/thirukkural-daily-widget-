@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.first
  *    PendingIntent to ACTION_SEND (avoids background Activity launch restrictions).
  *  - All rendering stays on background threads.
  */
-class KuralWidgetProvider : AppWidgetProvider() {
+open class KuralWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_PREV          = "com.abezb.thirukuraldaily.ACTION_PREV"
@@ -52,13 +52,20 @@ class KuralWidgetProvider : AppWidgetProvider() {
                     AppWidgetManager.INVALID_APPWIDGET_ID
                 )
                 if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                    val pendingResult = goAsync()
                     scope.launch {
-                        updateWidget(
-                            context,
-                            AppWidgetManager.getInstance(context),
-                            appWidgetId,
-                            action = intent.action
-                        )
+                        try {
+                            updateWidget(
+                                context,
+                                AppWidgetManager.getInstance(context),
+                                appWidgetId,
+                                action = intent.action
+                            )
+                        } catch (e: Throwable) {
+                            android.util.Log.e("KuralWidgetProvider", "Action update failed", e)
+                        } finally {
+                            pendingResult.finish()
+                        }
                     }
                 }
             }
@@ -66,7 +73,7 @@ class KuralWidgetProvider : AppWidgetProvider() {
                 WidgetBitmapRenderer.invalidateCache(context)
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(
-                    android.content.ComponentName(context, KuralWidgetProvider::class.java)
+                    android.content.ComponentName(context, this::class.java)
                 )
                 onUpdate(context, manager, ids)
             }
@@ -78,9 +85,38 @@ class KuralWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        for (appWidgetId in appWidgetIds) {
-            scope.launch {
+        if (appWidgetIds.isEmpty()) return
+        val pendingResult = goAsync()
+        scope.launch {
+            try {
+                for (appWidgetId in appWidgetIds) {
+                    try {
+                        updateWidget(context, appWidgetManager, appWidgetId)
+                    } catch (e: Throwable) {
+                        android.util.Log.e("KuralWidgetProvider", "Widget $appWidgetId update failed", e)
+                    }
+                }
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        val pendingResult = goAsync()
+        scope.launch {
+            try {
                 updateWidget(context, appWidgetManager, appWidgetId)
+            } catch (e: Throwable) {
+                android.util.Log.e("KuralWidgetProvider", "Options change update failed", e)
+            } finally {
+                pendingResult.finish()
             }
         }
     }
@@ -134,32 +170,70 @@ class KuralWidgetProvider : AppWidgetProvider() {
         // FIX #8: Persist the kural currently shown so MainActivity opens the right one
         stateRepo.saveDisplayedKural(kural.id, "manual")
 
-        // Render bitmap on background thread
-        val bitmap = WidgetBitmapRenderer.getOrRender(context, kural, prefs)
+        val theme = com.abezb.thirukuraldaily.rendering.ThemeManager.getTheme(prefs.themeId)
 
         val views = RemoteViews(context.packageName, R.layout.widget_layout_v2)
-        views.setImageViewBitmap(R.id.widget_image, bitmap)
 
-        val theme = com.abezb.thirukuraldaily.rendering.ThemeManager.getTheme(prefs.themeId)
+        val opts = appWidgetManager.getAppWidgetOptions(appWidgetId)
+        val widgetWidthDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 340)
+            .takeIf { it > 0 } ?: 340
+        val widgetMaxHeightDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+
+        val bitmapFile = WidgetBitmapRenderer.getOrRenderFile(
+            context, kural, prefs,
+            widthDp = widgetWidthDp,
+            maxBodyHeightDp = widgetMaxHeightDp,
+            includeChrome = true
+        )
+        val uri = try {
+            val contentUri = androidx.core.content.FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                bitmapFile
+            )
+            val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            val launchers = context.packageManager.queryIntentActivities(homeIntent, 0)
+            launchers.forEach { info ->
+                context.grantUriPermission(
+                    info.activityInfo.packageName,
+                    contentUri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+            contentUri
+        } catch (_: Throwable) {
+            null
+        }
+
+        if (uri != null) {
+            views.setImageViewUri(R.id.widget_image, uri)
+        } else {
+            val rawBitmap = WidgetBitmapRenderer.getOrRender(
+                context, kural, prefs,
+                widthDp = widgetWidthDp,
+                maxBodyHeightDp = widgetMaxHeightDp,
+                includeChrome = true
+            )
+            views.setImageViewBitmap(R.id.widget_image, WidgetBitmapRenderer.scaleForRemoteViews(rawBitmap))
+        }
+
         views.setTextColor(R.id.btn_share, theme.secondaryTextColor)
         views.setTextColor(R.id.btn_prev, theme.secondaryTextColor)
         views.setTextColor(R.id.btn_random, theme.secondaryTextColor)
 
-        // Tap widget card → open MainActivity showing the DISPLAYED kural (not today's)
+        // Tap widget card → open MainActivity showing the DISPLAYED kural
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(EXTRA_KURAL_ID, kural.id)  // FIX #8: pass displayed ID
+            putExtra(EXTRA_KURAL_ID, kural.id)
         }
-        views.setOnClickPendingIntent(
-            R.id.widget_image,
-            PendingIntent.getActivity(
-                context, appWidgetId, openIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+        val openPending = PendingIntent.getActivity(
+            context, appWidgetId, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        views.setOnClickPendingIntent(R.id.widget_image, openPending)
 
         // Tap ← → previous kural
-        val prevIntent = Intent(context, KuralWidgetProvider::class.java).apply {
+        val prevIntent = Intent(context, this::class.java).apply {
             this.action = ACTION_PREV
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }
@@ -172,7 +246,7 @@ class KuralWidgetProvider : AppWidgetProvider() {
         )
 
         // Tap 🎲 → random kural
-        val randomIntent = Intent(context, KuralWidgetProvider::class.java).apply {
+        val randomIntent = Intent(context, this::class.java).apply {
             this.action = ACTION_RANDOM
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }

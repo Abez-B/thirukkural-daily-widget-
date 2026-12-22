@@ -8,6 +8,8 @@ local skinPath = ''
 local kurals   = {}
 local order    = {}
 local epoch    = ''
+local positioned = false
+local tickCount  = 0
 
 -- ─────────────────────────────────────────────────────────
 --  File helpers
@@ -162,6 +164,21 @@ function Initialize()
 end
 
 function Update()
+    if not positioned then
+        positioned = true
+        SKIN:Bang('!Move', '(#WORKAREAX# + #WORKAREAWIDTH# - 550 - 20)', '(#WORKAREAY# + #WORKAREAHEIGHT# - #CURRENTCONFIGHEIGHT# - 20)')
+    end
+
+    tickCount = tickCount + 1
+    if tickCount >= 60 then
+        tickCount = 0
+        local currentId = tonumber(SKIN:GetVariable('KuralNum'))
+        local todayId = getDailyId()
+        if currentId ~= todayId then
+            loadKurals()
+            applyKural(todayId)
+        end
+    end
     return 1
 end
 

@@ -1,11 +1,12 @@
 <resources>
-    <style name="Theme.ThirukuralDaily" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Base.Theme.ThirukuralDaily" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Monochromatic surface system -->
         <item name="colorPrimary">@color/dark_text_primary</item>
         <item name="colorPrimaryVariant">@color/dark_surface2</item>
         <item name="colorSecondary">@color/dark_text_secondary</item>
         <item name="colorSurface">@color/dark_surface</item>
         <item name="android:colorBackground">@color/dark_bg</item>
+        <item name="android:windowBackground">@color/dark_bg</item>
         <item name="colorOnPrimary">@color/dark_bg</item>
         <item name="colorOnSurface">@color/dark_text_primary</item>
         <item name="colorOnBackground">@color/dark_text_primary</item>
@@ -24,6 +25,8 @@
         <!-- Typography: system sans-serif (Tamil rendering safe) -->
         <item name="android:fontFamily">sans-serif</item>
     </style>
+
+    <style name="Theme.ThirukuralDaily" parent="Base.Theme.ThirukuralDaily" />
 
     <!-- Shape tokens -->
     <style name="ShapeSmall" parent="ShapeAppearance.MaterialComponents.SmallComponent">
