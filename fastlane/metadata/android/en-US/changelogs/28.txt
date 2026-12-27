@@ -1,5 +1,5 @@
 Thirukkural Daily v1.3.2
 
-• Deduplicated bundled SQLite database (1,330 unique Kurals with PRIMARY KEY, ~5.5 MB down from 16.4 MB).
-• Added bounded LRU pruning to widget bitmap cache so stale renders are cleaned up automatically.
-• Updated F-Droid store screenshots to phone-only slides.
+- Deduplicated the bundled SQLite database (1,330 unique Kurals with PRIMARY KEY, reduced from 16.4 MB to 5.5 MB).
+- Added bounded LRU cache pruning for rendered widget bitmaps so old previews are cleaned automatically.
+- Updated F-Droid screenshots to show phone screens only.

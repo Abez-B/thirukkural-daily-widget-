@@ -1,8 +1,7 @@
 Thirukkural Daily v1.3.1
 
-• Strict 2-line (4+3 seers) Kural formatting & uniform line sizing across app and widget.
-• Cleaned <br> tags, tofu glyphs, and missing characters across all 1,330 Kurals.
-• Added Browse All 1,330 Kurals (Paal > Adhigaram > Kural + number search).
-• Added Sakura theme and Explanation Font Size slider.
-• Full-resolution widget rendering, stationary header/buttons, hold-preview to pin, and dark splash icon.
-• Updated Windows Rainmeter, EWW, and Conky configs.
+- Strict 2-line (4+3 seer) Kural formatting and uniform line sizing across app and widget.
+- Cleaned HTML tags, broken characters, and missing letters across all 1,330 Kurals.
+- Added Browse All 1,330 Kurals (Paal, Adhigaram, Kural, and number search).
+- Added Sakura theme, English font options, and an Explanation Font Size slider.
+- Fixed widget layout, sharp rendering, hold-preview to pin, and dark splash icon.

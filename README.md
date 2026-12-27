@@ -4,8 +4,8 @@
 
 # Thirukkural Daily Widget
 
-**A beautifully minimal, cross-platform daily Thirukkural widget.**  
-One Kural. Every day. All 1330 — beautifully rendered.
+**A minimal, cross-platform daily Thirukkural widget.**  
+One Kural. Every day. All 1,330 couplets rendered cleanly.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Abez-B/thirukkural-daily-widget-/blob/main/LICENSE)
 [![F-Droid](https://img.shields.io/f-droid/v/com.abezb.thirukuraldaily.svg?logo=f-droid)](https://f-droid.org/packages/com.abezb.thirukuraldaily/)
@@ -22,7 +22,7 @@ One Kural. Every day. All 1330 — beautifully rendered.
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 <table>
   <tr>
@@ -39,32 +39,33 @@ One Kural. Every day. All 1330 — beautifully rendered.
 
 ---
 
-## ✨ Features
+## Features
 
-- 📅 **Daily Kural** — Cycles through all 1330 Kurals over 1330 days using epoch math. No repeats.
-- 🎲 **Random Kural** — Tap the shuffle button to explore any Kural, with full back-navigation history.
-- 🌙 **Offline First** — Fully functional without any internet connection. No cloud. No trackers.
-- 🎨 **Deep Customization** — Choose from 7 hand-crafted monochromatic themes (Ink, AMOLED, Parchment, Stone, Palm Leaf, Ghost, Paper).
-- 📐 **Multiple Widget Sizes** — Resizable widgets that gracefully adapt to your home screen layout.
-- 🔤 **Native Tamil Typography** — Pristine rendering using the TAU-Kabilar font, with no character blocks.
-- 📖 **Expert Commentary** — Read alongside multiple scholarly explanations for each Kural.
-- 🔋 **Battery Friendly** — Completely invisible background footprint. Zero wake-locks.
-- 🔓 **100% Open Source** — No ads, no telemetry, no proprietary dependencies.
+- **Daily Kural**: Cycles through all 1,330 Kurals over 1,330 days using date math. No repeats and no internet required.
+- **Browse All 1,330 Kurals**: Explore hierarchically by Paal, Adhigaram, and Kural, or search by Kural number, Tamil text, or English translation.
+- **Strict 2-Line Format**: Every couplet is rendered in its classical 2-line structure (4 seers on line 1, 3 seers on line 2) with uniform font sizing.
+- **Random Kural**: Tap the shuffle button to explore any Kural, with persistent back-navigation history.
+- **Offline First**: Works without an internet connection. No cloud, no trackers, no analytics.
+- **Deep Customization**: 8 themes (Ink, AMOLED, Parchment, Stone, Palm Leaf, Ghost, Paper, and Sakura), 25+ Tamil fonts, 6 English fonts, and separate font size sliders for Kural and explanation.
+- **Multiple Widget Sizes**: 4x3 and 4x4 home-screen widgets with adjustable height and justified explanations.
+- **Expert Commentary**: Includes Kalaingar Urai, Parimezhalagar, M. Varadharajanar, Solomon Pappaiya, and English translations.
+- **Battery Friendly**: No background service or wake-locks.
+- **Open Source**: No ads, no telemetry, MIT licensed.
 
 ---
 
-## 📱 Platforms
+## Platforms
 
 | Platform | Status | Notes |
 |---|---|---|
-| **Android** | ✅ Stable | Home screen widget with full customization |
-| **Linux (Wayland)** | ✅ Stable | `eww` widget for Hyprland / Sway |
-| **Linux (X11)** | ✅ Stable | `conky` widget fallback |
-| **Windows** | ✅ Stable | Rainmeter skin |
+| **Android** | Stable | Home screen widget with full customization and offline browser |
+| **Linux (Wayland)** | Stable | `eww` widget for Hyprland / Sway |
+| **Linux (X11)** | Stable | `conky` widget fallback |
+| **Windows** | Stable | Rainmeter skin |
 
 ---
 
-## 🚀 Installation
+## Installation
 
 ### Android
 
@@ -76,13 +77,13 @@ Or download the latest APK from the [GitHub Releases](https://github.com/Abez-B/
 
 **Setup:**
 1. Install the APK.
-2. Long-press an empty spot on your home screen → **Widgets**.
-3. Find **Thirukkural Daily** and drag it onto your screen.
-4. Tap the widget to open the app and customize your theme, font size, and commentary.
+2. Long-press an empty spot on your home screen -> **Widgets** (or hold the preview inside the app).
+3. Find **Thirukkural Daily** (4x3 or 4x4) and place it on your screen.
+4. Tap the widget to open the app and customize your theme, fonts, and commentary.
 
 ---
 
-### 🐧 Linux (Eww / Wayland)
+### Linux (Eww / Wayland)
 
 ```bash
 git clone https://github.com/Abez-B/thirukkural-daily-widget-.git
@@ -101,7 +102,7 @@ eww daemon && eww open kural
 
 ---
 
-### 🐧 Linux (Conky / X11)
+### Linux (Conky / X11)
 
 `conky_minimal.conf` uses `kural_flashcard.py` (with Catppuccin colors, strict 2-line 4+3 seer formatting, bottom-right placement, and 60s midnight refresh):
 
@@ -124,7 +125,7 @@ conky -c conky_minimal.conf &
 
 ---
 
-### 🪟 Windows (Rainmeter)
+### Windows (Rainmeter)
 
 1. Install [Rainmeter](https://www.rainmeter.net/).
 2. Download the `.rmskin` from [Releases](https://github.com/Abez-B/thirukkural-daily-widget-/releases).
@@ -132,25 +133,25 @@ conky -c conky_minimal.conf &
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
-Contributions are warmly welcome!
+Contributions are welcome:
 
-- 🐛 [Report a bug](https://github.com/Abez-B/thirukkural-daily-widget-/issues)
-- 💡 [Request a feature](https://github.com/Abez-B/thirukkural-daily-widget-/issues/new?template=feature_request.md)
-- 🔀 [Submit a Pull Request](https://github.com/Abez-B/thirukkural-daily-widget-/pulls)
+- [Report a bug](https://github.com/Abez-B/thirukkural-daily-widget-/issues)
+- [Request a feature](https://github.com/Abez-B/thirukkural-daily-widget-/issues/new?template=feature_request.md)
+- [Submit a Pull Request](https://github.com/Abez-B/thirukkural-daily-widget-/pulls)
 
 Please follow the existing project architecture and keep changes minimal and maintainable.
 
 ---
 
-## 📄 License
+## License
 
-This project is licensed under the **GNU General Public License v3.0**.  
+This project is licensed under the **MIT License**.  
 See the [LICENSE](LICENSE) file for details.
 
 ---
 
 <div align="center">
-  Made with ❤️ by <a href="https://bharath.is-cool.dev/">Bharath</a>
+  Made by <a href="https://bharath.is-cool.dev/">Bharath</a>
 </div>
