@@ -18,7 +18,7 @@ import java.time.temporal.ChronoUnit
 class KuralRepository(private val context: Context) {
 
     private val dbName = "thirukural.db"
-    private val dbAssetVersion = 4
+    private val dbAssetVersion = 5
 
     // ── Database helpers ──────────────────────────────────────────────────────
 

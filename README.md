@@ -32,7 +32,7 @@ One Kural. Every day. All 1330 — beautifully rendered.
   </tr>
   <tr>
     <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-android_usage.jpg" width="200"/><br/><sub><b>Android</b></sub></td>
-    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5-desktop_windows_usage.png" width="200"/><br/><sub><b>Desktop / Windows</b></sub></td>
+    <td align="center"><img src="screenshots/windows-kural.png" width="200"/><br/><sub><b>Desktop / Windows</b></sub></td>
     <td align="center"><img src="screenshots/linux-kural.jpg" width="200"/><br/><sub><b>Linux</b></sub></td>
   </tr>
 </table>

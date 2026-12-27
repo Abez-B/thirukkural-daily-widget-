@@ -1,0 +1,5 @@
+Thirukkural Daily v1.3.2
+
+• Deduplicated bundled SQLite database (1,330 unique Kurals with PRIMARY KEY, ~5.5 MB down from 16.4 MB).
+• Added bounded LRU pruning to widget bitmap cache so stale renders are cleaned up automatically.
+• Updated F-Droid store screenshots to phone-only slides.

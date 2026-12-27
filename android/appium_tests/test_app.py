@@ -67,11 +67,13 @@ def assert_clean_kural_lines(line1: str, line2: str):
 
 
 def test_all_1330_kurals_database_integrity():
-    """Verify all 1,330 Kurals in the bundled SQLite DB have 4+3 seers, no <br>, and no tofu codepoints."""
+    """Verify all 1,330 Kurals in the bundled SQLite DB have 4+3 seers, no <br>, no tofu, and no duplicates."""
     conn = sqlite3.connect(DB_PATH)
+    schema = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='kurals'").fetchone()[0]
+    assert "PRIMARY KEY" in schema.upper(), f"Expected PRIMARY KEY on kurals: {schema}"
     rows = conn.execute(
         "SELECT ID, Kural, Vilakam, Couplet, Kalaingar_Urai, Parimezhalagar_Urai, M_Varadharajanar, Solomon_Pappaiya "
-        "FROM kurals GROUP BY ID ORDER BY ID ASC"
+        "FROM kurals ORDER BY ID ASC"
     ).fetchall()
     conn.close()
 

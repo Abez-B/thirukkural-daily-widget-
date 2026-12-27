@@ -60,6 +60,7 @@ object WidgetBitmapRenderer {
         val cacheFile = getCacheFile(context, key)
         if (cacheFile.exists()) {
             BitmapFactory.decodeFile(cacheFile.absolutePath)?.let { bmp ->
+                cacheFile.setLastModified(System.currentTimeMillis())
                 memoryCache.put(key, bmp)
                 return@withContext bmp
             }
@@ -105,6 +106,8 @@ object WidgetBitmapRenderer {
         if (!cacheFile.exists() || cacheFile.length() == 0L) {
             val bitmap = getOrRender(context, kural, prefs, widthDp, maxBodyHeightDp, includeChrome)
             saveBitmapToFile(bitmap, cacheFile)
+        } else {
+            cacheFile.setLastModified(System.currentTimeMillis())
         }
         cacheFile
     }
@@ -485,8 +488,20 @@ object WidgetBitmapRenderer {
             FileOutputStream(file).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.PNG, 90, out)
             }
+            pruneCache(file.parentFile, keepFileName = file.name, maxFiles = 8)
         } catch (e: Exception) {
             android.util.Log.w("BitmapRenderer", "Cache write failed: ${e.message}")
         }
+    }
+
+    /** Keeps only the newest [maxFiles] cached bitmaps so cache never grows unboundedly. */
+    private fun pruneCache(cacheDir: File?, keepFileName: String, maxFiles: Int) {
+        val files = cacheDir?.listFiles { f -> f.isFile && f.name.endsWith(".png") } ?: return
+        if (files.size <= maxFiles) return
+        files
+            .filter { it.name != keepFileName }
+            .sortedByDescending { it.lastModified() }
+            .drop((maxFiles - 1).coerceAtLeast(0))
+            .forEach { it.delete() }
     }
 }
